@@ -441,7 +441,7 @@ kx.value=JSON.stringify(key3);
 document.getElementById("kcopy").onclick=async()=>{kx.value=JSON.stringify(key3);try{await navigator.clipboard.writeText(kx.value);kmsg.textContent="Copied."}catch(e){kx.select();kmsg.textContent="Selected: press Ctrl+C to copy."}};
 document.getElementById("kload").onclick=()=>{try{const o=JSON.parse(kx.value);if(!o||typeof o!=="object")throw 0;key3={};for(const id of all)if(typeof o[id]==="string")key3[id]=o[id];store.set("key3",key3);pg.querySelectorAll("textarea[data-key]").forEach(t=>t.value=key3[t.dataset.key]||"");all.forEach(keyView);renderMod();kmsg.textContent="Keys loaded."}catch(e){kmsg.textContent="That text is not a copied key set."}};
 }</script>
-<script src="config.js"></script>
+<script src="config.js?v=20261203"></script>
 <script>{
 const C=window.TRAINING_CONFIG||{},online=!!C.api;
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
