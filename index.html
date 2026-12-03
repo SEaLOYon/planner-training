@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planner Week 1 Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plant-floor instructor; plain, direct, practical.
+   IDEA: an equipment training manual, one lesson per process topic, every machine shown working.
+   PICTURE: animated cutaway of each machine: hammers spin, ribbons turn, dies press, buckets climb.
+   COLOUR and TYPE: machine-blue + corn yellow on white; Barlow Condensed signage + Barlow.
+   LAYOUT: lesson tabs with Previous/Next, machine cards in a grid, then the exams as worksheets. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1320);--ink:light-dark(#111a26,#e8eef6);--mut:light-dark(#4a5868,#9fb0c4);--blue:light-dark(#1d5fa8,#5b9be6);--blue2:light-dark(#e6eff9,#15243a);--corn:#f4c430;--line:light-dark(#d5dde7,#26354b);--ok:light-dark(#137a43,#4fd08a);--bad:light-dark(#b3261e,#ff7b72);--card:light-dark(#f5f8fc,#111c2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.6vw,38px)}h3{font-size:22px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--blue);color:#fff}.top p{color:#dbe8f7;max-width:72ch;margin:.2em 0 0}
+.top .tag{display:inline-block;background:var(--corn);color:#111;font-weight:600;padding:2px 10px;border-radius:4px;font-size:14px;margin-bottom:10px}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav a{color:var(--blue);text-decoration:none;font-weight:600;padding:10px 12px;border-radius:6px}nav a:hover{background:var(--blue2)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:14px 0 6px}
+.tabs button{flex:none;background:var(--bg);color:var(--ink);border-color:var(--line)}
+.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabs b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--corn);color:#111;margin-right:6px;font-size:13px}
+.intro{max-width:75ch;font-size:17px}
+.eqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.eq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;display:flex;flex-direction:column}
+.pic{background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
+.pic svg{display:block;width:100%;height:auto}
+.chip{align-self:flex-start;display:inline-block;font-size:13px;font-weight:600;background:var(--corn);color:#111;border-radius:4px;padding:1px 8px;margin-bottom:6px}
+.lay{font-size:18px;font-weight:600;color:var(--blue);margin:.2em 0 .4em}
+.eq p{margin:.3em 0}details{margin-top:auto;padding-top:8px}summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px;display:flex;align-items:center}
+.mut{color:var(--mut)}ul.tight{margin:.3em 0;padding-left:1.2em}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+/* machine drawing */
+.k{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.kf{fill:var(--blue2);stroke:var(--blue);stroke-width:2.5;stroke-linejoin:round}
+.m{fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round}
+.g{fill:var(--corn);stroke:#8a6a00;stroke-width:.8}.du{fill:var(--mut)}
+.lbl{fill:var(--mut);font:600 12px Barlow,sans-serif}
+.sp{transform-box:fill-box;transform-origin:center;animation:sp 1.4s linear infinite}.sl{animation-duration:4s}.fa{animation-duration:.45s}.rv{animation-direction:reverse}
+.dash{animation:ds .8s linear infinite}.mx{animation:mx 2s linear infinite}.my{animation:my 1.6s linear infinite}
+.sx{animation:sx 1s linear infinite}.sh{animation:sh .16s ease-in-out infinite alternate}.bl{animation:bl 1.8s linear infinite}
+.bob{animation:bob .25s ease-in-out infinite alternate}.flap{transform-box:view-box;animation:fp 3s ease-in-out infinite}
+.sg{animation:sg 3s ease-in-out infinite}
+.gy{transform-box:fill-box;transform-origin:bottom;animation:gy 3s linear infinite}.gx{transform-box:fill-box;transform-origin:left;animation:gx 3s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes ds{to{stroke-dashoffset:-20}}
+@keyframes mx{0%{transform:translateX(0);opacity:0}10%,85%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
+@keyframes my{0%{transform:translateY(0);opacity:0}10%,80%{opacity:1}100%{transform:translateY(var(--d));opacity:0}}
+@keyframes sx{to{transform:translateX(var(--w))}}@keyframes sh{to{transform:translate(2px,1px)}}
+@keyframes bl{0%,18%{opacity:1}30%,100%{opacity:0}}@keyframes bob{to{transform:translateY(9px)}}
+@keyframes fp{0%,40%,100%{transform:rotate(-26deg)}50%,90%{transform:rotate(26deg)}}
+@keyframes sg{0%,40%,100%{transform:translateX(0)}50%,90%{transform:translateX(34px)}}
+@keyframes gy{0%{transform:scaleY(.05)}85%,100%{transform:scaleY(1)}}@keyframes gx{0%{transform:scaleX(.05)}85%,100%{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.sp,.dash,.mx,.my,.sx,.sh,.bl,.bob,.flap,.sg,.gy,.gx{animation:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.day b{font-family:"Barlow Condensed";font-size:26px;color:var(--blue);display:block}
+.agenda{display:grid;grid-template-columns:7.5em minmax(0,1fr);border-top:1px solid var(--line)}
+.agenda>div{padding:10px 0;border-bottom:1px solid var(--line)}.agenda .t{font-family:"Barlow Condensed";font-size:22px;color:var(--blue);white-space:nowrap}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue)}button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--corn);outline-offset:2px}
+.pal{display:grid;gap:10px;margin:12px 0}.pal div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pal span{font-weight:600;color:var(--mut);width:11em;flex:none}
+.pal button{background:var(--bg);color:var(--ink);border-color:var(--line);font-size:15px;min-height:40px;padding:4px 12px}
+.boardwrap{border:2px dashed var(--line);border-radius:10px;background:var(--bg);max-height:80vh;overflow:auto}#board{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.nb{fill:var(--card);stroke:var(--line);stroke-width:1.5}.nd{cursor:grab}.nd:active{cursor:grabbing}.pt{cursor:crosshair}.lk{cursor:pointer}
+.nn{font:700 12px Barlow,sans-serif;fill:#111}.nt{font:600 13px Barlow,sans-serif;fill:var(--ink)}.ns{font:500 12px Barlow,sans-serif;fill:var(--mut)}#board .lbl{display:none}.pl{font:600 10px Barlow,sans-serif;fill:var(--mut)}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}.sw{width:26px;height:0;border-top:3.5px solid #d9a400}.sw.a{border-top:3px dashed var(--mut)}.dot{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--blue);background:var(--bg)}.dot.o{background:var(--corn)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.score{font-family:"Barlow Condensed";font-size:26px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut)}
+select,textarea,input[type=text]{font:16px Barlow,sans-serif;width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:120px}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+input[type=checkbox]{width:22px;height:22px;vertical-align:middle;margin-right:8px}
+.cm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.cm span{background:var(--blue);color:#fff;padding:8px 12px;border-radius:6px;font-weight:600}.cm i{color:var(--corn);font-style:normal;font-weight:700}
+.key{display:none;margin-top:8px}.key.show{display:block}.ked{display:none;margin-top:10px;border-top:2px solid var(--corn);padding-top:8px}#pg.tm .ked{display:block}.ked textarea{border-color:var(--corn)}
+.mh{margin:26px 0 4px;font-family:"Barlow Condensed";font-size:24px;color:var(--blue)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.pal span{width:100%}}
+[hidden]{display:none!important}#printout{display:none}
+.acct{background:var(--card);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}.acrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.acrow select,.acrow input{width:auto;min-width:12em;margin-left:6px}
+.login{position:fixed;inset:0;z-index:50;background:var(--blue);display:grid;place-items:center;padding:16px}.login form{width:min(420px,100%);display:grid;gap:12px;background:var(--bg)}.login label{display:grid;gap:4px;font-weight:600}
+.login input{font:16px Barlow,sans-serif;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.viewnote:empty{display:none}.viewnote{margin:0;background:var(--corn);color:#111;padding:8px max(5vw,16px);font-weight:600}
+.trs{display:none}body.is-trainee .trs{display:block;margin-bottom:4px}body.is-trainee .tro{display:none!important}body.online .lonly{display:none}
+@page{size:A4 landscape;margin:10mm}
+@media print{:root{color-scheme:light}body>*:not(#printout){display:none!important}#printout{display:block!important;color:#000;font-size:12px}#printout *{animation:none!important}
+#printout h1{font-size:24px;margin:0 0 4px}#printout .pmeta{display:flex;gap:28px;margin:6px 0 10px;font-size:13px}#printout .pmeta span{flex:1;border-bottom:1px solid #000;padding-bottom:2px}
+#printout .pbrd svg{width:100%;height:auto;max-height:165mm;border:1px solid #999}#printout .brk{break-before:page}
+#printout table{font-size:11px}#printout th,#printout td{border:1px solid #888;padding:4px 6px;height:22px}#printout .lgd{font-size:11px;margin:4px 0}
+#printout .sig{display:flex;gap:40px;margin-top:22px}#printout .sig span{flex:1;border-top:1px solid #000;padding-top:3px;text-align:center}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<div id="acct" class="acct" hidden></div>
+<div id="login" class="login" hidden><form id="lgf" class="card"><h2>Planner training sign-in</h2><p class="mut">Use the username and password your trainer gave you.</p><label>Username<input type="text" id="lge" autocomplete="username" autocapitalize="none" required></label><label>Password<input type="password" id="lgp" autocomplete="current-password" required></label><button type="submit">Sign in</button><p id="lgerr" class="bad" role="status"></p></form></div>
+<header class="band top"><div class="wrap">
+<span class="tag">Planner cascading program · Week 1 of 8</span>
+<h1>Know every machine before you plan its maintenance</h1>
+<p>Week 1 teaches the new planner how pellet feed is made, one topic at a time: the three major processes first (grinding, mixing, pelleting), then conveying, cleaning, dust collection, cooling, sifting and bagging. The trainee then maps your actual plant, labels it, and lists the spare parts of every machine.</p>
+</div></header>
+<p id="viewnote" class="viewnote"></p>
+<nav class="scroll"><a href="#lessons">Lessons</a><a href="#plan">5-day plan</a><a href="#session">1-hour session</a><a href="#map">Exam 1: Map the plant</a><a href="#label">Exam 2: Labeling</a><a href="#parts">Exam 3: Spare parts</a><a href="#cmms">CMMS</a><a href="#signoff">Sign-off</a></nav>
+
+<section class="band" id="results" hidden><div class="wrap"><h2>Trainer: trainee results</h2><p class="mut">Open a trainee to see their map and answers, mark Exam 2 and verify Exam 1. Exam 3 scores show when you press Check all inside their page.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Trainee</th><th>Exam 1 map</th><th>Exam 2</th><th>Exam 3</th><th>Last saved</th><th></th></tr></thead><tbody id="restb"></tbody></table></div></div></section>
+<section class="band" id="lessons"><div class="wrap">
+<h2>Lessons: one topic at a time</h2>
+<p class="mut">Each machine is drawn working on its own, not as your plant layout. The trainee connects them in your real order in Exam 1.</p>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div id="mod"></div>
+<div class="pager"><button class="ghost" id="prev">← Previous topic</button><button id="next">Next topic →</button></div>
+</div></section>
+
+<section class="band" id="plan" style="background:var(--card)"><div class="wrap">
+<h2>Week 1 plan: 5 days, 3 exams</h2>
+<div class="grid" id="days"></div>
+<p class="mut">Passing mark for Exams 2 and 3: 80%. Exam 1 passes when the trainer has checked the map against the floor. Below the mark, the trainee re-walks the missed machines and retakes the next morning.</p>
+</div></section>
+
+<section class="band" id="session"><div class="wrap">
+<h2>Day 1: the 1-hour process session</h2>
+<p class="mut">Teach it with the lesson tabs above, in order. Each block ends with one question the trainee answers aloud.</p>
+<div class="agenda" id="agenda"></div>
+</div></section>
+
+<section class="band" id="map" style="background:var(--card)"><div class="wrap">
+<h2>Exam 1: map your actual plant, intake to bagging</h2>
+<p class="intro">Walk the plant from the intake pit to the bagging line. Add each machine you meet (add it again if there are several), drag it into place, then connect it. Click an outlet, then the inlet it feeds. Diverter outlets A and B branch to two places; chutes and slide gates pass feed straight through, and the sifter has good, fines and over outlets. Any machine's top <b>dust</b> port connects to a cyclone, bag filter or fan. The cyclone and bag filter drop dust from the bottom into a rotary valve, and the rotary valve's outlet can feed any machine. The line ends at the <b>Sack</b>.</p>
+<div class="pal" id="pal"></div>
+<div class="row" style="margin-bottom:8px"><span class="lg"><i class="sw"></i>Feed flow</span><span class="lg"><i class="sw a"></i>Dust / air</span><span class="lg"><i class="dot o"></i>Outlet</span><span class="lg"><i class="dot"></i>Inlet</span><button class="ghost sm" id="del" disabled>Delete selected</button><span id="hint" class="mut" role="status">Add the first machine the feed meets.</span></div>
+<div class="scroll boardwrap"><svg id="board" role="application" aria-label="Plant map board: drag machines, click an outlet then an inlet to connect"></svg></div>
+<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>#</th><th>Machine</th><th>Plant tag / ID</th><th>Location (floor / area)</th><th>Feeds to</th><th>Remove</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><label class="tro"><input type="checkbox" id="ver">Trainer: I walked this map on the floor and it matches the plant</label><button class="ghost" id="clr">Clear map</button><button id="prmap">Print completed map</button><button class="ghost" id="prblank">Print blank field sheet</button></div>
+<p class="mut" id="prmsg" role="status"></p>
+</div></section>
+
+<section class="band" id="label"><div class="wrap">
+<h2>Exam 2: label each machine in your plant's own words</h2>
+<p>Type what the operators, helpers and mechanics in your plant call each machine. Every plant has its own names, so the trainer marks each answer correct after checking it with the floor people. Machines your plant doesn't have are ticked "Not in our plant" and left out of the score.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Machine (technical name)</th><th>What our plant calls it</th><th>Trainer</th></tr></thead><tbody id="lab"></tbody></table></div>
+<div class="row"><button class="ghost tro" id="chk2">Show / hide common terms</button><button class="ghost" id="rst2">Reset</button><span class="score" id="sc2"></span></div>
+</div></section>
+
+<section class="band" id="parts" style="background:var(--card)"><div class="wrap">
+<h2>Exam 3: spare parts per machine</h2>
+<p>The answer key is yours. First, in trainer mode, type your own spare parts list for each machine, one part per line. General names only, no sizes or part numbers. Then the trainee writes their list from memory and presses Check. A part counts as found when the trainee's line matches one of yours closely, for example "roller shell" matches "Roller shells". Machines with no answer key yet, or ticked "Not in our plant" in Exam 2, are left out of the score.</p>
+<div class="row"><button class="ghost tro" id="tmode">Trainer: edit answer keys</button><button id="chk3">Check all</button><button class="ghost tro" id="keys">Show / hide answer keys</button><span class="score" id="sc3"></span></div>
+<details class="card lonly" style="margin-top:12px"><summary>Move the answer keys to another device</summary><p class="mut">Answer keys are saved in this browser only. To use them on another computer, copy them here and paste them into the same box there, then press Load.</p><textarea id="kx" aria-label="Answer keys as text"></textarea><div class="row"><button class="ghost" id="kcopy">Copy keys</button><button class="ghost" id="kload">Load keys from box</button><span id="kmsg" class="mut"></span></div></details>
+<div id="pg"></div>
+</div></section>
+
+<section class="band" id="cmms"><div class="wrap">
+<h2>CMMS: the map becomes the asset list</h2>
+<p>Everything learned this week feeds the CMMS. The Exam 1 map is the asset list in plant order; the Exam 3 parts lists are each asset's parts list (BOM). Week 1 is orientation only: read and navigate, no posting yet.</p>
+<div class="cm"><span>Asset register</span><i>→</i><span>Parts list per asset</span><i>→</i><span>PM plans</span><i>→</i><span>Work request</span><i>→</i><span>Work order</span><i>→</i><span>Plan: parts, labor, LOTO, hours</span><i>→</i><span>Schedule</span><i>→</i><span>Execute</span><i>→</i><span>Close-out &amp; history</span></div>
+<div class="grid">
+<div class="card"><h3>Day 1: navigate</h3><ul class="tight"><li>Log in, find the plant and the line</li><li>Open the asset tree: how is it grouped (area → line → machine → component)?</li><li>Find the hammer mill, mixer and pellet mill in it</li></ul></div>
+<div class="card"><h3>Day 3: compare to the map</h3><ul class="tight"><li>Match the Exam 1 tags to the CMMS asset numbers</li><li>List machines on the floor that are missing in the CMMS, and the reverse</li><li>Hand the gap list to the planner</li></ul></div>
+<div class="card"><h3>Day 4: parts</h3><ul class="tight"><li>Open the parts lists of the pellet mill, hammer mill and mixer</li><li>Compare them with the Exam 3 answers</li><li>Check stock on hand for dies, rollers, hammers and screens</li></ul></div>
+<div class="card"><h3>Day 5: read work</h3><ul class="tight"><li>Read 3 closed work orders: what failed, what parts, how long</li><li>Read the pellet mill PM plan: tasks and frequency</li><li>Explain one work order back to the planner, start to finish</li></ul></div>
+</div>
+<p class="mut">These steps are general planner practice. Rename the screens and fields to match your CMMS when you run the session.</p>
+</div></section>
+
+<section class="band" id="signoff" style="background:var(--blue);color:#fff"><div class="wrap">
+<h2>Week 1 sign-off</h2>
+<div class="scroll"><table style="color:#fff"><thead><tr><th style="color:#dbe8f7">Item</th><th style="color:#dbe8f7">Pass mark</th><th style="color:#dbe8f7">Live status</th></tr></thead><tbody>
+<tr><td>Exam 1: plant map, intake to bagging, with tags and locations</td><td>Trainer verified</td><td id="s1">—</td></tr>
+<tr><td>Exam 2: plant names, marked by trainer</td><td>80%</td><td id="s2">—</td></tr>
+<tr><td>Exam 3: spare parts per machine</td><td>80%</td><td id="s3">—</td></tr>
+<tr><td>CMMS: explains one work order end to end</td><td>Trainer's judgment</td><td>Trainer</td></tr>
+</tbody></table></div>
+<p style="color:#dbe8f7">Next: Week 2 builds on this. The trainee moves from knowing the machines to writing work requests against them.</p>
+</div></section>
+
+<div id="printout"></div>
+<script>function APP(){
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store=window.STORE;
+let key3=store.get("key3",{});const keyLines=id=>(key3[id]||"").split("\n").map(s=>s.trim()).filter(Boolean);
+/* drawing helpers */
+const D=(x,y,c,d,t,dl,r)=>`<circle class="g ${c}" cx="${x}" cy="${y}" r="${r||4}" style="--d:${d}px;animation-duration:${t}s;animation-delay:${dl}s"/>`;
+const Du=(x,y,c,d,t,dl)=>`<circle class="du ${c}" cx="${x}" cy="${y}" r="2.2" style="--d:${d}px;animation-duration:${t}s;animation-delay:${dl}s"/>`;
+const P=(x,y,c,d,t,dl)=>`<rect class="g ${c}" x="${x}" y="${y}" width="9" height="5" rx="2" style="--d:${d}px;animation-duration:${t}s;animation-delay:${dl}s"/>`;
+const AM=(p,dur,n,r,f)=>Array.from({length:n},(_,i)=>`<circle r="${r}" fill="${f}"><animateMotion dur="${dur}s" begin="${-(i*dur/n).toFixed(2)}s" repeatCount="indefinite" path="${p}"/></circle>`).join("");
+const zig=(x0,x1,st,y1,y2)=>{let a=[],j=0;for(let x=x0;x<=x1;x+=st,j++)a.push(x+","+(j%2?y2:y1));return a.join(" ")};
+const vanes=(cx,cy,r,n)=>Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n;return `M${cx} ${cy}L${(cx+r*Math.cos(a)).toFixed(1)} ${(cy+r*Math.sin(a)).toFixed(1)}`}).join("");
+const spring=x=>`<polyline class="m" points="${x},112 ${x+6},116 ${x-6},120 ${x+6},124 ${x-6},128 ${x},132"/>`;
+const S={
+hammer:`<path class="k" d="M104 4V27M136 4V27M100 126L104 148M140 126L136 148"/><circle class="kf" cx="120" cy="78" r="52"/><path d="M74 102A52 52 0 0 0 166 102" fill="none" stroke="var(--corn)" stroke-width="5" stroke-dasharray="3 3"/>
+<g class="sp fa"><path class="k" d="M120 78V40M120 78V116M120 78H82M120 78H158"/><rect class="kf" x="115" y="34" width="10" height="15"/><rect class="kf" x="115" y="107" width="10" height="15"/><rect class="kf" x="76" y="73" width="15" height="10"/><rect class="kf" x="149" y="73" width="15" height="10"/><circle cx="120" cy="78" r="7" fill="var(--blue)"/></g>
+${D(112,2,"my",24,1.2,0)}${D(126,2,"my",24,1.2,-.6)}${Du(110,132,"my",14,1,0)}${Du(120,134,"my",14,1,-.3)}${Du(130,132,"my",14,1,-.6)}<text class="lbl" x="176" y="128">screen</text>`,
+scale:`<path class="m" d="M50 18V100M190 18V100"/><rect class="kf" x="40" y="34" width="20" height="12"/><rect class="kf" x="180" y="34" width="20" height="12"/><text class="lbl" x="4" y="64">load cell</text>
+<path class="kf" d="M60 22H180L156 96H84Z"/><rect class="gy" x="96" y="56" width="48" height="36" fill="var(--corn)" opacity=".85"/><path class="k" d="M98 104H142" stroke-width="5"/>
+${D(110,2,"my",30,1,0)}${D(128,2,"my",30,1,-.5)}<rect class="kf" x="160" y="112" width="70" height="30" rx="4"/><rect class="gx" x="166" y="122" width="58" height="10" fill="var(--corn)"/>`,
+mixer:`<rect class="kf" x="22" y="34" width="196" height="92" rx="40"/><svg x="28" y="40" width="184" height="80" viewBox="28 40 184 80"><polyline class="k sx" style="--w:-40px" points="${zig(-20,280,20,44,116)}"/><polyline class="m sx" style="--w:40px" points="${zig(-60,260,20,60,100)}"/></svg>
+<path class="k" d="M10 80H230" stroke-width="5"/><path class="k" d="M120 4V22"/><path class="k" d="M110 22H130"/>${D(114,26,"my",30,.9,0,2.5)}${D(126,26,"my",30,.9,-.45,2.5)}<text class="lbl" x="136" y="16">oil / molasses</text>`,
+cond:`<path class="k" d="M30 16V56M210 104V140M120 8V56"/><text class="lbl" x="128" y="22">steam</text><rect class="kf" x="12" y="56" width="216" height="48" rx="24"/>
+<line class="dash" x1="34" y1="80" x2="206" y2="80" stroke="var(--blue)" stroke-width="34" stroke-dasharray="3 17" opacity=".55"/><path class="k" d="M12 80H228" stroke-width="4"/>
+${D(30,18,"my",30,1.2,0)}${D(30,18,"my",30,1.2,-.6)}${Du(120,30,"my",20,.8,0)}${Du(116,30,"my",20,.8,-.4)}${Du(124,30,"my",20,.8,-.2)}${D(210,108,"my",28,1.2,0)}${D(210,108,"my",28,1.2,-.6)}`,
+pellet:`<circle class="sp sl" cx="110" cy="75" r="54" fill="none" stroke="var(--blue)" stroke-width="11" stroke-dasharray="2.5 4"/>
+<g class="sp"><circle class="kf" cx="92" cy="57" r="18"/><path class="k" d="M92 43V71M78 57H106"/></g><g class="sp"><circle class="kf" cx="128" cy="93" r="18"/><path class="k" d="M128 79V107M114 93H142"/></g><circle cx="110" cy="75" r="5" fill="var(--blue)"/>
+<path class="k" d="M176 52L184 98" stroke-width="4"/><text class="lbl" x="188" y="46">knife</text><text class="lbl" x="4" y="146">ring die + rollers</text>${P(168,66,"mx",50,1.4,0)}${P(168,78,"mx",50,1.4,-.5)}${P(168,90,"mx",50,1.4,-1)}`,
+screw:`<path class="k" d="M30 14V50M210 100V140"/><rect class="kf" x="10" y="50" width="220" height="50" rx="6"/><svg x="12" y="52" width="216" height="46" viewBox="12 52 216 46"><polyline class="k sx" style="--w:30px" points="${zig(-30,270,15,54,96)}"/></svg>
+<path class="k" d="M10 75H230" stroke-width="4"/>${D(30,16,"my",30,1,0)}${D(36,88,"mx",160,2.4,0)}${D(36,88,"mx",160,2.4,-.8)}${D(36,88,"mx",160,2.4,-1.6)}${D(210,104,"my",30,1,-.3)}`,
+drag:`<rect class="m" x="12" y="32" width="216" height="86" rx="43"/><rect class="dash" style="animation-direction:reverse" x="22" y="42" width="196" height="66" rx="33" fill="none" stroke="var(--blue)" stroke-width="10" stroke-dasharray="4 16"/>
+<g class="sp sl"><circle class="k" cx="55" cy="75" r="22"/><path class="k" d="M55 53V97M33 75H77"/></g><g class="sp sl"><circle class="k" cx="185" cy="75" r="22"/><path class="k" d="M185 53V97M163 75H207"/></g>
+${D(70,100,"mx",100,2,0)}${D(70,100,"mx",100,2,-.7)}${D(70,100,"mx",100,2,-1.4)}<text class="lbl" x="70" y="142">chain + paddles</text>`,
+elev:`<rect class="m" x="88" y="4" width="64" height="142" rx="10"/><rect class="dash" x="96" y="14" width="48" height="122" rx="24" fill="none" stroke="var(--blue)" stroke-width="12" stroke-dasharray="8 12"/>
+<g class="sp sl"><circle class="kf" cx="120" cy="38" r="16"/><path class="k" d="M120 22V54M104 38H136"/></g><g class="sp sl"><circle class="kf" cx="120" cy="112" r="16"/><path class="k" d="M120 96V128M104 112H136"/></g>
+<path class="k" d="M30 96L88 126M152 30L215 80"/>${AM("M34 90L84 118",1.2,3,4,"var(--corn)")}${AM("M156 22L214 70",1.2,3,4,"var(--corn)")}<text class="lbl" x="160" y="112">buckets</text>`,
+belt:`<g class="sp"><circle class="kf" cx="40" cy="96" r="18"/><path class="k" d="M40 80V112"/></g><g class="sp"><circle class="kf" cx="200" cy="96" r="18"/><path class="k" d="M200 80V112"/></g>
+<path class="dash" d="M40 78H200A18 18 0 0 1 200 114H40A18 18 0 0 1 40 78" fill="none" stroke="var(--blue)" stroke-width="4" stroke-dasharray="10 10"/>
+<circle class="k" cx="90" cy="86" r="5"/><circle class="k" cx="150" cy="86" r="5"/>
+<rect class="g mx" x="26" y="52" width="34" height="24" rx="6" style="--d:160px;animation-duration:3s"/><rect class="g mx" x="26" y="52" width="34" height="24" rx="6" style="--d:160px;animation-duration:3s;animation-delay:-1.5s"/>`,
+pneu:`<path d="M62 116H130Q146 116 146 100V42Q146 26 162 26H182" fill="none" stroke="var(--blue)" stroke-width="16"/><path d="M62 116H130Q146 116 146 100V42Q146 26 162 26H182" fill="none" stroke="var(--blue2)" stroke-width="10"/>
+${AM("M62 116H130Q146 116 146 100V42Q146 26 162 26H190",1,6,3.5,"var(--corn)")}<circle class="kf" cx="40" cy="116" r="22"/><g class="sp fa"><path class="k" d="${vanes(40,116,16,6)}"/></g>
+<path class="kf" d="M180 8H230V40L214 74H196L180 40Z"/><g class="sp sl"><circle class="kf" cx="96" cy="96" r="10"/></g><path class="k" d="M90 70V86M102 70V86"/>${D(96,66,"my",16,1,0,3)}<text class="lbl" x="18" y="86">blower</text><text class="lbl" x="66" y="60">airlock</text>`,
+gates:`<path class="kf" d="M100 6H140V56L204 124H176L120 74L64 124H36L100 56Z"/><line class="flap" style="transform-origin:120px 60px" x1="120" y1="60" x2="120" y2="100" stroke="var(--corn)" stroke-width="6" stroke-linecap="round"/><text class="lbl" x="150" y="40">flap</text><text class="lbl" x="34" y="144">A</text><text class="lbl" x="198" y="144">B</text>${D(112,10,"my",40,1,0)}${D(128,10,"my",40,1,-.5)}`,
+slide:`<rect class="kf" x="100" y="4" width="40" height="142"/><rect class="kf" x="140" y="62" width="76" height="22" rx="3"/><rect class="sg" x="96" y="69" width="50" height="8" fill="var(--corn)" stroke="#8a6a00"/><path class="k" d="M216 73H232"/><text class="lbl" x="150" y="56">blade + cylinder</text>${D(114,8,"my",56,1,0)}${D(126,8,"my",56,1,-.5)}${D(120,88,"my",50,1,-.25)}`,
+chute:`<path d="M20 14L220 128" stroke="var(--blue)" stroke-width="30" stroke-linecap="round"/><path d="M20 14L220 128" stroke="var(--blue2)" stroke-width="22" stroke-linecap="round"/>${AM("M22 15L218 127",1.6,6,4,"var(--corn)")}<text class="lbl" x="130" y="40">slope, no motor</text>`,
+sack:`<path class="kf" d="M80 20H160L172 136H68Z"/><path d="M80 30H160" stroke="var(--corn)" stroke-width="3" stroke-dasharray="4 3"/><text x="120" y="92" text-anchor="middle" font-size="22" font-weight="700" fill="var(--blue)">50 kg</text><text class="lbl" x="98" y="148">finished bag</text>`,
+scalper:`<path class="k" d="M20 70H52"/>${D(22,64,"mx",32,1,0)}<circle class="sp sl" cx="100" cy="70" r="46" fill="none" stroke="var(--blue)" stroke-width="7" stroke-dasharray="3 5"/><g class="sp sl"><path class="k" d="M100 26V114M56 70H144"/></g>
+<rect class="mx" x="130" y="62" width="22" height="4" fill="var(--mut)" style="--d:70px;animation-duration:1.6s"/><rect class="mx" x="130" y="74" width="12" height="8" fill="var(--mut)" style="--d:70px;animation-duration:1.6s;animation-delay:-.8s"/><text class="lbl" x="184" y="56">trash</text>
+${D(86,118,"my",24,.9,0)}${D(100,120,"my",24,.9,-.3)}${D(114,118,"my",24,.9,-.6)}<text class="lbl" x="122" y="146">clean grain</text>`,
+magnet:`<path class="k" d="M14 34L226 124" stroke-width="4"/><g transform="rotate(23 125 58)"><rect class="kf" x="92" y="46" width="70" height="22" rx="3"/><text class="lbl" x="104" y="61">MAGNET</text></g>
+${AM("M18 24L222 112",2,5,4,"var(--corn)")}<rect width="7" height="7" fill="var(--mut)"><animateMotion dur="2.4s" repeatCount="indefinite" path="M18 22L222 110" keyPoints="0;0.52;0.52" keyTimes="0;0.5;1" calcMode="linear"/></rect><rect x="120" y="70" width="6" height="6" fill="var(--mut)"/><rect x="132" y="75" width="5" height="5" fill="var(--mut)"/><text class="lbl" x="150" y="40">catches metal</text>`,
+vibclean:`<g class="sh"><rect class="kf" x="30" y="24" width="180" height="84" rx="6"/><path class="k" d="M40 46L200 64" stroke-dasharray="5 3"/><path class="k" d="M40 74L200 92" stroke-dasharray="3 3"/></g>${spring(56)}${spring(184)}
+<rect class="mx" x="50" y="38" width="20" height="4" fill="var(--mut)" style="--d:160px;animation-duration:2s"/>${D(70,82,"my",50,1.2,0,3)}${D(110,86,"my",50,1.2,-.4,3)}${D(150,90,"my",50,1.2,-.8,3)}<text class="lbl" x="196" y="20">oversize out</text>`,
+cyclone:`<rect class="kf" x="14" y="30" width="70" height="20"/><path class="kf" d="M80 26H160V70L132 128H108L80 70Z"/><rect class="kf" x="108" y="2" width="24" height="26"/>
+${AM("M84 40C160 40 160 60 120 60C88 60 90 80 120 80C144 80 140 98 120 100C106 102 112 118 120 126",1.6,7,2.5,"var(--mut)")}<path class="m my" style="--d:-14px;animation-duration:1s" d="M120 26V14M116 18L120 14L124 18"/>
+${Du(120,132,"my",14,.8,0)}<text class="lbl" x="18" y="22">dusty air</text><text class="lbl" x="138" y="14">clean air</text>`,
+bagfilter:`<rect class="kf" x="40" y="12" width="160" height="88" rx="4"/><path class="kf" d="M40 100H200L144 134H96Z"/>
+${[0,1,2,3,4].map(i=>`<rect class="k" x="${58+i*28}" y="26" width="14" height="66" rx="7"/><path class="bl" style="animation-delay:${i*.35}s" d="M${65+i*28} 14V24" stroke="var(--corn)" stroke-width="5"/>`).join("")}
+${Du(100,104,"my",22,.9,0)}${Du(120,104,"my",22,.9,-.3)}${Du(140,104,"my",22,.9,-.6)}<text class="lbl" x="8" y="146">filter bags + air pulse</text>`,
+fan:`<rect class="kf" x="120" y="22" width="110" height="26"/><circle class="kf" cx="110" cy="80" r="54"/><g class="sp fa"><path class="k" d="${vanes(110,80,40,8)}"/><circle cx="110" cy="80" r="9" fill="var(--blue)"/></g>
+<path class="m mx" style="--d:40px;animation-duration:.8s" d="M178 35H198M194 31L198 35L194 39"/><text class="lbl" x="170" y="68">to stack</text>`,
+airlock:`<rect class="kf" x="95" y="4" width="50" height="26"/><rect class="kf" x="95" y="120" width="50" height="26"/><rect class="kf" x="70" y="30" width="100" height="90" rx="8"/>
+<g class="sp sl"><circle class="k" cx="120" cy="75" r="38"/><path class="k" d="${vanes(120,75,38,6)}"/><circle cx="120" cy="75" r="7" fill="var(--blue)"/></g>${Du(112,6,"my",22,.9,0)}${Du(128,6,"my",22,.9,-.45)}${Du(120,126,"my",20,.9,-.2)}<text class="lbl" x="176" y="70">rotor</text>`,
+cooler:`<path class="k" d="M150 18V8H226"/><text class="lbl" x="168" y="26">to cyclone</text><rect class="kf" x="70" y="18" width="100" height="104" rx="4"/>
+${[88,108,128,148].map((x,i)=>P(x,26,"my",72,2.2,-i*.55)).join("")}${[82,160].map((x,i)=>`<path class="m my" style="--d:-70px;animation-duration:2s;animation-delay:${-i}s" d="M${x} 110V98M${x-4} 102L${x} 98L${x+4} 102"/>`).join("")}
+<g class="sh"><path d="M74 114H166" stroke="var(--blue)" stroke-width="5" stroke-dasharray="7 4"/></g>${P(114,126,"my",18,1,0)}<text class="lbl" x="4" y="146">cold air up, pellets down</text>`,
+crumbler:`<path class="k" d="M84 4L108 44M156 4L132 44"/><g class="sp"><circle class="kf" cx="98" cy="74" r="24" stroke-dasharray="4 3" stroke-width="4"/></g><g class="sp rv"><circle class="kf" cx="142" cy="74" r="24" stroke-dasharray="4 3" stroke-width="4"/></g>
+${P(115,8,"my",34,1,0)}${P(115,8,"my",34,1,-.5)}${Du(116,104,"my",36,.8,0)}${Du(122,104,"my",36,.8,-.3)}${Du(126,104,"my",36,.8,-.55)}<text class="lbl" x="172" y="120">crumbles</text>`,
+sifter:`<g class="sh"><rect class="kf" x="30" y="18" width="180" height="90" rx="6"/><path class="k" d="M40 46H200" stroke-dasharray="6 3"/><path class="k" d="M40 76H200" stroke-dasharray="2 2"/></g>${spring(56)}${spring(184)}
+${P(44,36,"mx",150,2.2,0)}${P(44,66,"mx",150,2.2,-.6)}${P(44,66,"mx",150,2.2,-1.4)}${Du(80,92,"my",36,1,0)}${Du(120,92,"my",36,1,-.4)}${Du(160,92,"my",36,1,-.7)}<text class="lbl" x="4" y="14">oversize</text><text class="lbl" x="150" y="14">good pellets</text><text class="lbl" x="88" y="146">fines</text>`,
+packer:`<path class="kf" d="M80 4H160L140 44H100Z"/>${D(112,10,"my",28,1,0)}${D(128,10,"my",28,1,-.5)}<rect class="kf" x="108" y="44" width="24" height="24"/><path class="k" d="M92 70H148" stroke-width="5"/>
+<path class="kf" d="M96 72H144L152 142H88Z"/><rect class="gy" x="93" y="100" width="54" height="40" fill="var(--corn)" opacity=".85"/><text class="lbl" x="152" y="76">bag clamp</text><rect class="kf" x="170" y="104" width="62" height="30" rx="4"/><text class="lbl" x="176" y="124">50.00 kg</text>`,
+pit:`<path class="kf" d="M30 40H210L160 120H80Z"/><path class="k" d="M30 40H210" stroke-width="6" stroke-dasharray="6 4"/><text class="lbl" x="150" y="32">grate</text>${D(100,4,"my",60,1.2,0)}${D(120,4,"my",60,1.2,-.4)}${D(140,4,"my",60,1.2,-.8)}`,
+bin:`<path class="kf" d="M80 6H160V90L132 124H108L80 90Z"/><rect class="gy" x="84" y="40" width="72" height="48" fill="var(--corn)" opacity=".8"/><rect class="kf" x="162" y="14" width="12" height="10"/><text class="lbl" x="178" y="24">level sensor</text><path class="k" d="M104 132H136" stroke-width="5"/>`,
+other:`<rect class="kf" x="60" y="25" width="120" height="100" rx="10"/><text x="120" y="92" text-anchor="middle" font-size="54" font-weight="700" fill="var(--blue)">?</text>`,
+sewing:`<path class="k" d="M6 128H234"/>${[30,90,150,210].map(x=>`<circle class="k" cx="${x}" cy="136" r="6"/>`).join("")}<rect class="kf" x="108" y="8" width="70" height="28" rx="4"/><text class="lbl" x="116" y="26">sewing head</text>
+<line class="bob" x1="142" y1="36" x2="142" y2="50" stroke="var(--ink)" stroke-width="2.5"/><g class="mx" style="--d:150px;animation-duration:3.2s"><path class="kf" d="M20 46H74L80 126H14Z"/><path d="M20 54H74" stroke="var(--corn)" stroke-width="2" stroke-dasharray="3 3"/></g>`};
+/* machines */
+const E={
+hammer:{n:"Hammer mill",grp:"Grinding",lay:"The grinder",lay2:"fast-spinning hammers smash grain into powder",what:"A rotor with swinging hammers beats grain against a perforated screen until particles are small enough to pass through. Particle size sets pellet quality and how evenly the mixer blends.",watch:"Hammer and screen wear (particle size drifts), vibration, bearing temperature, motor amps."},
+scale:{n:"Batching scale",grp:"Mixing",lay:"The weighing hopper",lay2:"weighs each ingredient by the recipe",what:"Each ingredient is fed in turn and weighed on load cells until the recipe weight is reached, then the gate drops the batch into the mixer.",watch:"Load cell drift (calibration), gate leaks, feeder screw wear."},
+mixer:{n:"Mixer (ribbon / paddle)",grp:"Mixing",lay:"The blender",lay2:"mixes all ingredients, oil and molasses evenly",what:"Ribbons or paddles turn the batch for a set mix time while liquids are sprayed in. A poor mix means some animals get too much or too little nutrient.",watch:"Ribbon/paddle wear and gap, discharge gate leaking (cross-contamination), spray nozzle blockage, mix time."},
+cond:{n:"Conditioner",grp:"Pelleting",lay:"The steamer",lay2:"cooks the mash with steam so it sticks together",what:"A paddle shaft mixes mash with live steam, raising heat and moisture so starch gelatinizes and the pellet binds. Good conditioning means harder pellets and less die wear.",watch:"Steam pressure and temperature, steam trap working, paddle wear, wet mash chokes."},
+pellet:{n:"Pellet mill",grp:"Pelleting",lay:"The press",lay2:"rollers squeeze hot mash through the holes of a ring",what:"Rollers press conditioned mash through the holes of a turning ring die; knives cut the strands to length. The heart of the plant and the biggest spare parts cost.",watch:"Die and roller wear, roller gap, main motor amps, chokes, bearing grease, shear pin breaks."},
+screw:{n:"Screw conveyor",grp:"Horizontal",lay:"The auger",lay2:"a turning spiral that pushes feed along a trough",what:"A spiral flight on a shaft turns inside a trough or tube and pushes material forward. Also used as a feeder to control flow. Simple, enclosed, but wears where material is abrasive.",watch:"Hanger bearing wear, flight wear, chokes at the outlet, shaft alignment."},
+drag:{n:"Drag / chain conveyor",grp:"Horizontal",lay:"The chain scraper",lay2:"a chain with paddles drags feed along a box",what:"A chain with paddles (flights) runs inside a closed box and drags material along the floor. Carries long distances and high capacity, gentle on pellets.",watch:"Chain stretch (take-up adjustment), sprocket teeth wear, paddle wear, plug switch alarms."},
+elev:{n:"Bucket elevator",grp:"Vertical",lay:"The lifter",lay2:"cups on a belt that carry feed straight up",what:"Buckets bolted to a belt run up one leg and down the other. They scoop material at the boot, lift it, and throw it out at the head into a spout. Used to fill bins from the top.",watch:"Belt slip and tracking, loose bucket bolts, chokes at the boot, speed switch alarms."},
+belt:{n:"Belt conveyor",grp:"Horizontal",lay:"The belt line",lay2:"a moving rubber belt that carries bags or bulk",what:"A rubber belt runs over a drive pulley and a tail pulley, supported by idler rollers. Common for carrying bags after the packer and for long flat runs.",watch:"Belt tracking, worn idlers, lacing damage, slipping drive pulley."},
+pneu:{n:"Pneumatic conveying",grp:"By air",lay:"The air pipe",lay2:"a blower pushes feed through a pipe",what:"A blower blows air through a pipeline; an airlock feeds material into it and a cyclone receiver drops it out at the end. Used for micro-ingredients, fines return and long, winding routes.",watch:"Pipe bend wear (holes), airlock leaks, blower filter, line blockages."},
+gates:{n:"Diverter valve",grp:"By gravity",lay:"The switch",lay2:"a flap that chooses which way the feed goes",what:"A flap inside a Y-shaped spout swings to send feed to outlet A or B, so one conveyor can fill different bins or machines. Driven by an air cylinder or motor.",watch:"Flap not seating fully (feed leaks to the wrong side, mixing products), cylinder leaks, position switch faults."},
+slide:{n:"Slide gate",grp:"By gravity",lay:"The door",lay2:"a blade that opens or shuts the flow",what:"A flat blade slides across the spout to open or close the flow under a bin or between machines. Driven by an air cylinder or rack and pinion.",watch:"Gate not fully closing or opening, blade wear, cylinder leaks, limit switch faults."},
+chute:{n:"Chute / gravity spout",grp:"By gravity",lay:"The slide",lay2:"a sloped pipe where feed slides down by its own weight",what:"A sloped pipe or channel that carries feed downhill with no motor. Simple and cheap, but needs enough slope or the feed hangs up.",watch:"Worn-through holes at bends and impact points, hang-ups when the slope is flat or the feed is wet, loose flanges leaking dust."},
+scalper:{n:"Drum scalper",grp:"Cleaning",lay:"The rotating strainer",lay2:"a turning screen drum that throws out trash",what:"A slowly rotating perforated drum lets good grain fall through while sticks, stones, strings and bag pieces travel out the end. First protection for the grinder.",watch:"Torn or blocked screen, worn brushes, trash chute overflowing."},
+magnet:{n:"Magnet (plate / drum)",grp:"Cleaning",lay:"The metal catcher",lay2:"pulls out nails, bolts and wire",what:"A strong magnet in the spout catches tramp metal before it reaches the hammer mill or pellet die, where it causes damage and sparks. Must be cleaned every shift.",watch:"Not cleaned on schedule, magnet strength dropping, hinged door not sealing."},
+vibclean:{n:"Vibrating pre-cleaner",grp:"Cleaning",lay:"The shaking strainer",lay2:"a shaking screen that separates trash from grain",what:"Screens shaken by a vibrator motor: oversize trash rides off the top screen, good grain falls through. Often paired with an aspirator to pull off light dust and husks.",watch:"Torn screens, broken springs or mounts, vibrator motor bearings."},
+cyclone:{n:"Cyclone",grp:"Dust collection",lay:"The whirlwind",lay2:"spins dusty air so the dust falls out",what:"Dusty air enters on the side and spins down the cone. Heavy dust is thrown to the wall and drops out the bottom; cleaner air leaves through the top. Used after the cooler and for pneumatic receivers.",watch:"Wall wear, buildup in the cone, airlock at the bottom leaking."},
+bagfilter:{n:"Bag filter (dust collector)",grp:"Dust collection",lay:"The vacuum bag",lay2:"cloth bags catch the fine dust",what:"Dusty air passes through cloth filter bags; dust stays outside the bags. Short blasts of compressed air shake the dust off into the hopper. Keeps the plant clean and lowers dust-explosion risk.",watch:"Differential pressure rising (bags clogging), pulse valves not firing, torn bags (dust at the stack)."},
+fan:{n:"Exhaust fan",grp:"Dust collection",lay:"The suction fan",lay2:"pulls the air through the whole dust system",what:"A motor-driven impeller creates the suction that pulls air from the machines through the ducts, cyclone and filter. If the fan is weak, dust leaks out at the machines.",watch:"Vibration (dust buildup on blades), bearing temperature, belt tension, damper setting."},
+airlock:{n:"Rotary airlock",grp:"Dust collection",lay:"The revolving door",lay2:"lets dust or feed out but keeps air in",what:"A rotor with vanes turns inside a tight housing. Each pocket carries material through while blocking air, so the cyclone or filter keeps its suction.",watch:"Worn rotor tips (air leaks), seized rotor, shaft seal leaks."},
+cooler:{n:"Counterflow cooler",grp:"Cooling",lay:"The cooling tower",lay2:"air blows through hot pellets to cool and harden them",what:"Hot pellets fill the cooler from the top while cold air is pulled up through them. A moving grate discharges cooled pellets at the bottom; the warm air goes to a cyclone.",watch:"Level sensors (overfill and fire risk), discharge grate, airlock, pellet temperature out."},
+crumbler:{n:"Crumbler",grp:"Cooling",lay:"The cracker",lay2:"breaks pellets into crumbs for chicks and young animals",what:"Two grooved rolls turning toward each other crack pellets into crumbles. A bypass gate sends full pellets around it.",watch:"Roll gap setting, worn grooves, bypass gate not sealing."},
+sifter:{n:"Sifter",grp:"Sifting",lay:"The sieve",lay2:"a shaker that separates good pellets from fines and oversize",what:"Vibrating screens split the product: oversize goes back to the crumbler, fines go back to the pellet mill, good product goes to the finished bins.",watch:"Torn screens, worn cleaning balls, broken springs or mounts."},
+packer:{n:"Packing scale",grp:"Bagging",lay:"The bag filler",lay2:"weighs the feed and fills each bag",what:"A weigh hopper on load cells weighs each portion, the bag clamp holds the empty bag on the spout, and the gate drops the weighed feed in.",watch:"Weight accuracy (check weighing), bag clamp grip, gate cylinders."},
+sewing:{n:"Bag sewing machine",grp:"Bagging",lay:"The bag sewer",lay2:"stitches the bag closed as it rides by",what:"The filled bag rides on a belt under the sewing head, which stitches the top closed and cuts the thread. Bags then go to the warehouse.",watch:"Broken needles, looper timing, thread tension, belt speed matching the head."}};
+const X={pit:{n:"Intake pit",lay:"The dump pit"},bin:{n:"Storage bin",lay:"The storage tank"},other:{n:"Other machine (write name in tag)",lay:"—"},sack:{n:"Sack (end of line)",lay:"The finished bag"}};
+const M=[
+{t:"3 major processes",h:"The 3 major processes: grinding, mixing, pelleting",i:"Every pellet passes through these. Grinding makes the particles small, the scale and mixer make the formula even, then conditioning and the pellet mill bind it into a hard pellet. Most downtime and spare parts cost sits here.",ids:["hammer","scale","mixer","cond","pellet"]},
+{t:"Conveying",h:"Conveying: how feed moves around the plant",i:"Feed moves in four ways: sideways (screw, drag chain, belt), straight up (bucket elevator), by air (pneumatic), or downhill by gravity through chutes, with slide gates to open or shut the flow and diverters to choose the way. Every transfer point is a place where chokes and wear happen.",ids:["screw","drag","belt","elev","pneu","chute","slide","gates"]},
+{t:"Cleaning",h:"Cleaning: protect the machines before grinding",i:"Raw materials carry sticks, stones, strings and metal. Cleaning removes them before they break hammers, screens and the pellet die.",ids:["scalper","vibclean","magnet"]},
+{t:"Dust collection",h:"Dust collection: keep the air clean and the plant safe",i:"Grinding, intake and conveying make dust. A fan pulls dusty air through ducts into a cyclone or bag filter; an airlock returns the dust to the process. Dust buildup is a fire and explosion risk.",ids:["fan","cyclone","bagfilter","airlock"]},
+{t:"Cooling",h:"Cooling and crumbling",i:"Pellets leave the die hot and soft. The cooler brings them near room temperature and hardens them; the crumbler cracks them into crumbs for young animals when needed.",ids:["cooler","crumbler"]},
+{t:"Sifting",h:"Sifting: only good pellets go to the bins",i:"The sifter screens out fines and oversize. Fines return to the pellet mill and oversize to the crumbler, so nothing is wasted.",ids:["sifter"]},
+{t:"Bagging",h:"Bagging: weigh, fill, sew, ship",i:"Finished feed is weighed into bags, sewn closed and carried to the warehouse on belt conveyors.",ids:["packer","sewing"]}];
+const all=M.flatMap(m=>m.ids);window.ALLIDS=all;for(const k in X)E[k]=X[k];
+const svgOf=(id,cls)=>`<svg viewBox="0 0 240 150" class="${cls||""}" aria-hidden="true">${S[id]}</svg>`;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pauseSMIL=root=>{if(reduce)root.querySelectorAll("svg").forEach(s=>{try{s.pauseAnimations()}catch(e){}})};
+/* lessons */
+let cur=Math.min(store.get("mod",0),M.length-1);
+const tabs=document.getElementById("tabs"),mod=document.getElementById("mod");
+function renderMod(){tabs.innerHTML=M.map((m,i)=>`<button role="tab" aria-selected="${i===cur}" class="${i===cur?"on":""}" data-i="${i}"><b>${i+1}</b>${esc(m.t)}</button>`).join("");
+const m=M[cur];mod.innerHTML=`<h3 style="font-size:30px;margin-top:10px">${cur+1}. ${esc(m.h)}</h3><p class="intro">${esc(m.i)}</p><div class="eqs">${m.ids.map(id=>{const e=E[id];return `<article class="eq"><div class="pic">${svgOf(id)}</div><span class="chip">${esc(e.grp)}</span><h3>${esc(e.n)}</h3><p class="lay">“${esc(e.lay)}” <span class="mut" style="font-weight:500;font-size:16px">— ${esc(e.lay2)}</span></p><p>${esc(e.what)}</p><p><b>Planner watch points:</b> ${esc(e.watch)}</p><details><summary>Spare parts: your list (hide during Exam 3)</summary>${keyLines(id).length?`<ul class="tight">${keyLines(id).map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:'<p class="mut">No list yet. Add it in Exam 3, trainer mode.</p>'}</details></article>`}).join("")}</div>`;
+document.getElementById("prev").disabled=cur===0;document.getElementById("next").textContent=cur===M.length-1?"Back to topic 1 →":"Next: "+M[cur+1].t+" →";store.set("mod",cur);pauseSMIL(mod)}
+tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b){cur=+b.dataset.i;renderMod()}});
+document.getElementById("prev").onclick=()=>{if(cur>0){cur--;renderMod();document.getElementById("lessons").scrollIntoView()}};
+document.getElementById("next").onclick=()=>{cur=(cur+1)%M.length;renderMod();document.getElementById("lessons").scrollIntoView()};
+renderMod();
+/* days & agenda */
+const days=[["Day 1","Process session + CMMS login",["1-hour process session, topic by topic","Walk the plant with the planner, intake to bagging","CMMS: log in, find the asset tree"]],
+["Day 2","Hands-on mapping",["Walk the plant and build the Exam 1 map in the real order","Connect the figures: what feeds what","Write the tag number and location of every machine"]],
+["Day 3","Finish the map + Exam 2",["Trainer walks the map with the trainee and verifies it","Exam 2: type the plant's own name for each machine","CMMS: compare map tags with the asset list"]],
+["Day 4","Spare parts",["Walk the major machines with a mechanic: point at each part","Exam 3: spare parts per machine (general names)","CMMS: open parts lists of pellet mill, hammer mill, mixer"]],
+["Day 5","Review + sign-off",["Retake any exam below 80%","CMMS: read 3 closed work orders and the pellet mill PM","Explain one work order end to end; Week 1 sign-off"]]];
+document.getElementById("days").innerHTML=days.map(d=>`<div class="card day"><b>${d[0]}</b><h3>${d[1]}</h3><ul class="tight">${d[2].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
+const ag=[["0–5 min","Safety and the big picture","PPE, lockout/tagout, dust and steam hazards. What a pellet is and why we pellet. Ask: “Name the three major processes.”"],
+["5–25 min","Topic 1: grinding, mixing, pelleting","Hammer mill and screens; batching scale and mixer; conditioner steam; pellet mill die, rollers and knives. Ask: “Which parts of the pellet mill wear fastest?”"],
+["25–35 min","Topic 2: conveying","Screw, drag chain, belt, bucket elevator, pneumatic, chutes, slide gates and diverters. Ask: “What moves feed up? What moves it sideways? What chooses the bin?”"],
+["35–40 min","Topic 3: cleaning","Drum scalper, vibrating pre-cleaner, magnets. Ask: “Why must metal be removed before the grinder?”"],
+["40–45 min","Topic 4: dust collection","Fan, cyclone, bag filter, airlock. Ask: “What happens if the filter bags are clogged?”"],
+["45–50 min","Topic 5: cooling and crumbling","Counterflow cooler and crumbler. Ask: “Why can a cooler catch fire?”"],
+["50–53 min","Topic 6: sifting","Screens, fines and oversize return. Ask: “Where do the fines go back to?”"],
+["53–57 min","Topic 7: bagging","Packing scale, bag clamp, sewing machine. Ask: “Which part of the sewing machine breaks most?”"],
+["57–60 min","Quick oral quiz","Show any machine picture; the trainee names it in technical and plain words."]];
+document.getElementById("agenda").innerHTML=ag.map(a=>`<div class="t">${a[0]}</div><div><b>${a[1]}</b><br><span class="mut">${a[2]}</span></div>`).join("");
+/* exam 1: plant map */
+let lab=store.get("lab2",{});/* exam 2 answers: lab[id]={t,ok,na} */
+document.getElementById("pal").innerHTML=`<div><span>Intake &amp; storage</span>${["pit","bin","other"].map(id=>`<button data-id="${id}">+ ${esc(E[id].n)}</button>`).join("")}</div>`+M.map(m=>`<div><span>${esc(m.t)}</span>${m.ids.map(id=>`<button data-id="${id}">+ ${esc(E[id].n)}</button>`).join("")}</div>`).join("")+`<div><span>End of line</span><button data-id="sack">+ Sack (finished bag)</button></div>`;
+let mp=store.get("map2",null);let ver=store.get("ver",false);
+if(!mp){mp={nodes:[],links:[]};const old=store.get("map",[]);old.forEach((r,i)=>{mp.nodes.push({u:i+1,id:r.id,x:30+(i%6)*190,y:40+Math.floor(i/6)*200,tag:r.tag||"",loc:r.loc||""});if(i)mp.links.push({f:i,fp:"out",t:i+1,tp:"in"})})}
+const NW=140,NH=124,IH=88;
+const SHORT={mixer:"Mixer",gates:"Diverter",slide:"Slide gate",chute:"Chute",sack:"Sack",bagfilter:"Bag filter",vibclean:"Pre-cleaner",magnet:"Magnet",drag:"Drag conveyor",pneu:"Pneumatic line",other:"Other machine",sewing:"Sewing machine",cooler:"Cooler",airlock:"Rotary valve"};
+const nm=id=>SHORT[id]||E[id].n;
+/* ports: [key,x,y,dir,kind,flow,label] */
+const PT={t:[0,-1],b:[0,1],l:[-1,0],r:[1,0]};
+function ports(id){const IN=["in",44,0,"t","in","p",""],AIR=["air",100,0,"t","out","a","dust"],OUT=["out",70,NH,"b","out","p",""];
+switch(id){
+case"pit":return[AIR,OUT];
+case"elev":return[["in",40,NH,"b","in","p","boot in"],["air",40,0,"t","out","a","dust"],["out",100,0,"t","out","p","head out"]];
+case"sack":return[["in",70,0,"t","in","p",""]];
+case"slide":case"chute":return[["in",70,0,"t","in","p",""],["out",70,NH,"b","out","p",""]];
+case"gates":return[["in",70,0,"t","in","p",""],["A",28,NH,"b","out","p","A"],["B",112,NH,"b","out","p","B"]];
+case"sifter":return[IN,AIR,["good",24,NH,"b","out","p","good"],["fines",70,NH,"b","out","p","fines"],["over",116,NH,"b","out","p","over"]];
+case"cyclone":case"bagfilter":return[["ain",0,44,"l","in","a","air in"],["aout",70,0,"t","out","a","air out"],["out",70,NH,"b","out","p","dust out"]];
+case"fan":return[["ain",0,44,"l","in","a","air in"],["aout",70,0,"t","out","a","to stack"]];
+case"airlock":return[["in",70,0,"t","in","p",""],OUT];
+case"pneu":return[IN,["out",NW,44,"r","out","p",""]];
+default:return[IN,AIR,OUT]}}
+const bd=document.getElementById("board"),rows=document.getElementById("rows"),verEl=document.getElementById("ver"),hint=document.getElementById("hint");
+let sel=null,pend=null,drag=null;
+const node=u=>mp.nodes.find(n=>n.u===u);
+const pp=(n,k)=>{const p=ports(n.id).find(q=>q[0]===k);return p?{x:n.x+p[1],y:n.y+p[2],d:PT[p[3]],kind:p[4],flow:p[5]}:null};
+const curve=(a,b)=>{const L=Math.max(40,Math.min(110,Math.hypot(b.x-a.x,b.y-a.y)/2));return `M${a.x} ${a.y}C${a.x+a.d[0]*L} ${a.y+a.d[1]*L} ${b.x+b.d[0]*L} ${b.y+b.d[1]*L} ${b.x} ${b.y}`};
+const num=n=>mp.nodes.indexOf(n)+1;
+function size(){const W=Math.max(1180,...mp.nodes.map(n=>n.x+NW+80)),H=Math.max(560,...mp.nodes.map(n=>n.y+NH+120));bd.setAttribute("width",W);bd.setAttribute("height",H);bd.setAttribute("viewBox",`0 0 ${W} ${H}`)}
+function draw(){size();let s=`<defs><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d9a400"/></marker><marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--mut)"/></marker></defs>`;
+mp.links.forEach((l,i)=>{const a=pp(node(l.f)||{},l.fp),b=pp(node(l.t)||{},l.tp);if(!a||!b)return;const air=a.flow==="a",on=sel&&sel.t==="l"&&sel.i===i;
+s+=`<path class="lk" data-l="${i}" d="${curve(a,b)}" fill="none" stroke="transparent" stroke-width="16"/><path d="${curve(a,b)}" fill="none" pointer-events="none" stroke="${on?"var(--bad)":air?"var(--mut)":"#d9a400"}" stroke-width="${on?5:3.5}" ${air?'stroke-dasharray="7 5"':""} marker-end="url(#${air?"aha":"ahp"})"/>`});
+mp.nodes.forEach(n=>{const on=sel&&sel.t==="n"&&sel.u===n.u;
+s+=`<g class="nd" data-u="${n.u}" transform="translate(${n.x} ${n.y})"><rect class="nb" width="${NW}" height="${NH}" rx="8" ${on?'style="stroke:var(--bad);stroke-width:3"':""}/><svg x="4" y="4" width="${NW-8}" height="${IH-8}" viewBox="0 0 240 150">${S[n.id]}</svg>
+<circle cx="14" cy="14" r="11" fill="var(--corn)"/><text x="14" y="18" text-anchor="middle" class="nn">${num(n)}</text>
+<text x="${NW/2}" y="${IH+12}" text-anchor="middle" class="nt">${esc(nm(n.id))}</text><text x="${NW/2}" y="${IH+27}" text-anchor="middle" class="ns">${esc(n.tag||"no tag yet")}</text>
+${ports(n.id).map(p=>{const air=p[5]==="a",isP=pend&&pend.u===n.u&&pend.k===p[0];const lx=p[3]==="l"?p[1]+8:p[1],ly=p[3]==="t"?p[2]-8:p[3]==="b"?p[2]+16:p[2]-10;
+return `<g class="pt" data-u="${n.u}" data-k="${p[0]}"><circle cx="${p[1]}" cy="${p[2]}" r="12" fill="transparent"/><circle cx="${p[1]}" cy="${p[2]}" r="${isP?8:6}" fill="${p[4]==="out"?(air?"var(--mut)":"var(--corn)"):"var(--bg)"}" stroke="${isP?"var(--bad)":air?"var(--mut)":"var(--blue)"}" stroke-width="2.5"/>${p[6]?`<text x="${lx}" y="${ly}" text-anchor="${p[3]==="l"?"start":"middle"}" class="pl">${esc(p[6])}</text>`:""}</g>`}).join("")}</g>`});
+s+=`<path id="rub" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 4" pointer-events="none"/>`;
+bd.innerHTML=s;if(reduce){try{bd.pauseAnimations()}catch(e){}}
+document.getElementById("del").disabled=!sel;table1()}
+function table1(){const desc=n=>mp.links.filter(l=>l.f===n.u).map(l=>{const t=node(l.t);if(!t)return"";const lb=ports(n.id).find(p=>p[0]===l.fp);return `${lb&&lb[6]?esc(lb[6])+" → ":""}${num(t)}. ${esc(nm(t.id))}`}).filter(Boolean).join("<br>")||'<span class="mut">—</span>';
+rows.innerHTML=mp.nodes.map((n,i)=>`<tr><td>${i+1}</td><td><b>${esc(E[n.id].n)}</b><br><span class="mut">${esc((lab[n.id]&&lab[n.id].t)||E[n.id].lay)}</span></td><td><input type="text" data-u="${n.u}" data-k="tag" value="${esc(n.tag)}" aria-label="Tag for machine ${i+1}"></td><td><input type="text" data-u="${n.u}" data-k="loc" value="${esc(n.loc)}" aria-label="Location for machine ${i+1}"></td><td>${desc(n)}</td><td><button class="ghost sm" data-rm="${n.u}" aria-label="Remove machine ${i+1}">✕</button></td></tr>`).join("");status1()}
+function status1(){const t=mp.nodes.filter(n=>n.tag&&n.loc).length,lone=mp.nodes.filter(n=>!mp.links.some(l=>l.f===n.u||l.t===n.u)).length;verEl.checked=ver;
+document.getElementById("s1").innerHTML=`${mp.nodes.length} machines · ${mp.links.length} connections · ${t} with tag and location${lone?` · ${lone} not connected`:""} · ${ver?"<b>verified</b>":"not verified"}`;store.set("map2",mp);store.set("ver",ver)}
+const say=t=>hint.textContent=t;
+function slot(){for(let r=0;r<40;r++)for(let c=0;c<6;c++){const x=30+c*190,y=40+r*200;if(!mp.nodes.some(n=>Math.abs(n.x-x)<NW&&Math.abs(n.y-y)<NH))return[x,y]}return[30,40]}
+document.getElementById("pal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const [x,y]=slot(),u=Math.max(0,...mp.nodes.map(n=>n.u))+1;mp.nodes.push({u,id:b.dataset.id,x,y,tag:"",loc:""});ver=false;sel={t:"n",u};draw();say(`Added ${nm(b.dataset.id)}. Drag it into place, then connect its outlet to the next machine's inlet.`)});
+const pt=e=>{const m=bd.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return{x:q.x,y:q.y}};
+bd.addEventListener("pointerdown",e=>{const P=e.target.closest(".pt"),L=e.target.closest(".lk"),N=e.target.closest(".nd");
+if(P){const u=+P.dataset.u,k=P.dataset.k;if(!pend){pend={u,k};draw();say("Now click the port to connect it to. Esc or empty space cancels.");return}
+if(pend.u===u&&pend.k===k){pend=null;draw();say("Cancelled.");return}
+let a=pend,b={u,k};const ka=pp(node(a.u),a.k).kind,kb=pp(node(b.u),b.k).kind;
+if(ka==="in"&&kb==="out")[a,b]=[b,a];else if(ka===kb){say("Connect an outlet (filled dot) to an inlet (hollow dot).");pend=null;draw();return}
+if(a.u===b.u){say("A machine can't feed itself.");pend=null;draw();return}
+if(!mp.links.some(l=>l.f===a.u&&l.fp===a.k&&l.t===b.u&&l.tp===b.k))mp.links.push({f:a.u,fp:a.k,t:b.u,tp:b.k});pend=null;ver=false;draw();say("Connected.");return}
+if(L){sel={t:"l",i:+L.dataset.l};pend=null;draw();say("Connection selected. Press Delete selected to remove it.");return}
+if(N){const n=node(+N.dataset.u),p=pt(e);sel={t:"n",u:n.u};pend=null;drag={n,dx:p.x-n.x,dy:p.y-n.y,g:N};bd.setPointerCapture(e.pointerId);draw();drag.g=bd.querySelector(`.nd[data-u="${n.u}"]`);return}
+sel=null;if(pend){pend=null;say("Cancelled.")}draw()});
+bd.addEventListener("pointermove",e=>{const p=pt(e);if(drag){drag.n.x=Math.max(10,Math.round((p.x-drag.dx)/10)*10);drag.n.y=Math.max(20,Math.round((p.y-drag.dy)/10)*10);draw();return}
+if(pend){const a=pp(node(pend.u),pend.k);const r=document.getElementById("rub");if(r&&a)r.setAttribute("d",`M${a.x} ${a.y}L${p.x} ${p.y}`)}});
+bd.addEventListener("pointerup",()=>{if(drag){drag=null;store.set("map2",mp)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pend){pend=null;draw();say("Cancelled.")}});
+function delSel(){if(!sel)return;if(sel.t==="l")mp.links.splice(sel.i,1);else{mp.nodes=mp.nodes.filter(n=>n.u!==sel.u);mp.links=mp.links.filter(l=>l.f!==sel.u&&l.t!==sel.u)}sel=null;ver=false;draw();say("Deleted.")}
+document.getElementById("del").onclick=delSel;
+rows.addEventListener("input",e=>{const t=e.target;if(t.dataset.k){node(+t.dataset.u)[t.dataset.k]=t.value;const g=bd.querySelector(`.nd[data-u="${t.dataset.u}"] .ns`);if(g&&t.dataset.k==="tag")g.textContent=t.value||"no tag yet";status1()}});
+rows.addEventListener("click",e=>{const b=e.target.closest("button[data-rm]");if(b){sel={t:"n",u:+b.dataset.rm};delSel()}});
+verEl.addEventListener("change",()=>{ver=verEl.checked;status1()});
+document.getElementById("clr").onclick=()=>{if(document.getElementById("clr").dataset.c){mp={nodes:[],links:[]};ver=false;sel=null;draw();document.getElementById("clr").textContent="Clear map";delete document.getElementById("clr").dataset.c;say("Map cleared.")}else{document.getElementById("clr").dataset.c=1;document.getElementById("clr").textContent="Press again to clear everything"}};
+draw();
+
+/* print */
+const po=document.getElementById("printout"),prmsg=document.getElementById("prmsg");
+const meta='<div class="pmeta"><span>Trainee:</span><span>Trainer:</span><span>Date:</span><span>Plant / line:</span></div>';
+const lgd='<p class="lgd">Solid line = feed flow · Dashed line = dust / air · Filled dot = outlet · Hollow dot = inlet</p>';
+const sig='<div class="sig"><span>Trainee signature</span><span>Trainer signature (verified on floor)</span><span>Date</span></div>';
+function doPrint(){prmsg.textContent="Opening the print window. Choose your printer or Save as PDF.";try{window.print()}catch(e){}
+setTimeout(()=>{prmsg.textContent="If no print window opened, this viewer blocks printing. Open the page on your GitHub site or in its own browser tab, then press Print again."},1500)}
+document.getElementById("prmap").onclick=()=>{if(!mp.nodes.length){prmsg.textContent="Add machines to the map first.";return}
+const c=bd.cloneNode(true);c.removeAttribute("id");c.querySelector("#rub")?.remove();c.querySelectorAll('[stroke="var(--bad)"]').forEach(x=>x.setAttribute("stroke","#d9a400"));c.querySelectorAll(".nb").forEach(x=>x.removeAttribute("style"));
+const desc=(n,dir)=>mp.links.filter(l=>dir?l.f===n.u:l.t===n.u).map(l=>{const o=node(dir?l.t:l.f);if(!o)return"";const pk=ports((dir?n:o).id).find(p=>p[0]===(dir?l.fp:l.fp));return dir?`${pk&&pk[6]?esc(pk[6])+" → ":""}${num(o)}. ${esc(nm(o.id))}`:`${num(o)}. ${esc(nm(o.id))}${pk&&pk[6]?" ("+esc(pk[6])+")":""}`}).filter(Boolean).join("<br>");
+const x0=Math.min(...mp.nodes.map(n=>n.x))-60,y0=Math.min(...mp.nodes.map(n=>n.y))-110,x1=Math.max(...mp.nodes.map(n=>n.x+NW))+60,y1=Math.max(...mp.nodes.map(n=>n.y+NH))+60;c.setAttribute("viewBox",`${x0} ${y0} ${x1-x0} ${y1-y0}`);c.removeAttribute("width");c.removeAttribute("height");
+po.innerHTML=`<h1>Plant map: intake to sack</h1>${meta}${lgd}<div class="pbrd">${c.outerHTML}</div><div class="brk"></div><h1>Machine list</h1>${meta}<table><thead><tr><th>#</th><th>Machine</th><th>What our plant calls it</th><th>Tag / ID</th><th>Location</th><th>Receives from</th><th>Feeds to</th></tr></thead><tbody>${mp.nodes.map((n,i)=>`<tr><td>${i+1}</td><td>${esc(E[n.id].n)}</td><td>${esc((lab[n.id]&&lab[n.id].t)||"")}</td><td>${esc(n.tag)}</td><td>${esc(n.loc)}</td><td>${desc(n,false)}</td><td>${desc(n,true)}</td></tr>`).join("")}</tbody></table>${sig}`;doPrint()};
+document.getElementById("prblank").onclick=()=>{po.innerHTML=`<h1>Field mapping sheet: draw the plant, intake to sack</h1>${meta}${lgd}<svg viewBox="0 0 1000 560" style="width:100%;height:auto;border:1px solid #999"><defs><pattern id="pgd" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#bbb"/></pattern></defs><rect width="1000" height="560" fill="url(#pgd)"/></svg><div class="brk"></div><h1>Machine list</h1>${meta}<table><thead><tr><th style="width:4%">#</th><th style="width:16%">Machine</th><th style="width:14%">What our plant calls it</th><th style="width:10%">Tag / ID</th><th style="width:14%">Location</th><th style="width:21%">Receives from</th><th style="width:21%">Feeds to</th></tr></thead><tbody>${Array.from({length:18},(_,i)=>`<tr><td>${i+1}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>${sig}`;doPrint()};
+/* exam 2: typed plant names, trainer marks */
+const L=id=>lab[id]||(lab[id]={t:"",ok:false,na:false});
+function r2(){document.getElementById("lab").innerHTML=all.map(id=>{const r=L(id);return `<tr><td><b>${esc(E[id].n)}</b><div class="key mut">Common term: ${esc(E[id].lay)} (${esc(E[id].lay2)})</div></td><td><input type="text" data-id="${id}" data-k="t" value="${esc(r.t)}" placeholder="What our people call it" aria-label="Plant name for ${esc(E[id].n)}"${r.na?" disabled":""}></td><td style="white-space:nowrap"><span class="trs">${r.ok?'<span class="ok">✓ Marked correct</span>':r.na?"Not in our plant":"Not marked yet"}</span><label class="tro"><input type="checkbox" data-id="${id}" data-k="ok"${r.ok?" checked":""}${r.na?" disabled":""}>Correct</label><br><label class="mut tro"><input type="checkbox" data-id="${id}" data-k="na"${r.na?" checked":""}>Not in our plant</label></td></tr>`}).join("")}
+function s2(){const use=all.filter(id=>!L(id).na),c=use.filter(id=>L(id).ok).length,f=use.filter(id=>L(id).t.trim()).length,p=use.length?Math.round(c/use.length*100):0;
+document.getElementById("sc2").innerHTML=`${f}/${use.length} answered · <span class="${p>=80?"ok":"bad"}">${c} marked correct · ${p}%</span>`;document.getElementById("s2").textContent=p+"%";store.set("lab2",lab)}
+r2();s2();
+const lb=document.getElementById("lab");
+lb.addEventListener("input",e=>{const t=e.target;if(t.dataset.k==="t"){L(t.dataset.id).t=t.value;s2()}});
+lb.addEventListener("change",e=>{const t=e.target,k=t.dataset.k;if(k==="ok"||k==="na"){L(t.dataset.id)[k]=t.checked;if(k==="na"){r2()}s2()}});
+document.getElementById("chk2").onclick=()=>document.querySelectorAll("#lab .key").forEach(k=>k.classList.toggle("show"));
+document.getElementById("rst2").onclick=()=>{lab={};r2();s2()};
+/* exam 3: trainer's own answer keys */
+const ans=store.get("ans",{});const pg=document.getElementById("pg");
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const words=s=>norm(s).split(" ").filter(w=>w.length>2).map(w=>w.replace(/ives$/,"ife").replace(/(es|s)$/,""));
+const alike=(t,k)=>{const a=norm(t),b=norm(k);if(a.length<3||b.length<3)return false;if(a.includes(b)||b.includes(a))return true;const kw=words(k),tw=words(t);return kw.length>0&&kw.filter(w=>tw.includes(w)).length/kw.length>=.5};
+const found=(lines,key)=>key.split("/").some(alt=>lines.some(l=>alike(l,alt)));
+function keyView(id){const k=keyLines(id);document.getElementById("pk-"+id).innerHTML=k.length?`<b>Answer key (${k.length}):</b> ${k.map(esc).join(" · ")}`:'<span class="mut">No answer key yet.</span>'}
+pg.innerHTML=M.map((m,mi)=>`<div class="mh">${mi+1}. ${esc(m.t)}</div><div class="grid">${m.ids.map(id=>`<div class="card"><h3>${esc(E[id].n)}</h3><textarea data-id="${id}" aria-label="Trainee's spare parts for ${esc(E[id].n)}" placeholder="Trainee: one part per line">${esc(ans[id]||"")}</textarea><div id="pr-${id}" class="mut" style="margin-top:6px"></div><div class="key" id="pk-${id}"></div><div class="ked"><b>Trainer's answer key</b><textarea data-key="${id}" aria-label="Answer key for ${esc(E[id].n)}" placeholder="Your parts list, one per line">${esc(key3[id]||"")}</textarea></div></div>`).join("")}</div>`).join("");
+all.forEach(keyView);
+pg.addEventListener("input",e=>{const t=e.target;if(t.dataset.id){ans[t.dataset.id]=t.value;store.set("ans",ans)}if(t.dataset.key){key3[t.dataset.key]=t.value;store.set("key3",key3);keyView(t.dataset.key)}});
+const tbtn=document.getElementById("tmode");tbtn.onclick=()=>{const on=pg.classList.toggle("tm");tbtn.textContent=on?"Done editing keys":"Trainer: edit answer keys"};
+document.getElementById("chk3").onclick=()=>{let got=0,tot=0,skip=0;all.forEach(id=>{const k=keyLines(id),out=document.getElementById("pr-"+id);
+if(!k.length||(lab[id]&&lab[id].na)){skip++;out.textContent=k.length?"Not in our plant: not scored":"No answer key yet: not scored";return}
+const lines=(ans[id]||"").split("\n").map(s=>s.trim()).filter(Boolean),hit=k.filter(x=>found(lines,x)),miss=k.filter(x=>!hit.includes(x));got+=hit.length;tot+=k.length;
+out.innerHTML=`<span class="${hit.length/k.length>=.8?"ok":"bad"}">${hit.length}/${k.length} found</span>${miss.length?` · Missed: ${miss.map(esc).join(", ")}`:""}`});
+const p=tot?Math.round(got/tot*100):0;document.getElementById("sc3").innerHTML=tot?`<span class="${p>=80?"ok":"bad"}">${got}/${tot} parts · ${p}%</span> <span class="mut" style="font-size:16px">${skip} machines not scored</span>`:'<span class="mut" style="font-size:18px">Add your answer keys first (trainer mode).</span>';document.getElementById("s3").textContent=tot?p+"%":"—"};
+document.getElementById("keys").onclick=()=>pg.querySelectorAll(".key").forEach(k=>k.classList.toggle("show"));
+const kx=document.getElementById("kx"),kmsg=document.getElementById("kmsg");
+kx.value=JSON.stringify(key3);
+document.getElementById("kcopy").onclick=async()=>{kx.value=JSON.stringify(key3);try{await navigator.clipboard.writeText(kx.value);kmsg.textContent="Copied."}catch(e){kx.select();kmsg.textContent="Selected: press Ctrl+C to copy."}};
+document.getElementById("kload").onclick=()=>{try{const o=JSON.parse(kx.value);if(!o||typeof o!=="object")throw 0;key3={};for(const id of all)if(typeof o[id]==="string")key3[id]=o[id];store.set("key3",key3);pg.querySelectorAll("textarea[data-key]").forEach(t=>t.value=key3[t.dataset.key]||"");all.forEach(keyView);renderMod();kmsg.textContent="Keys loaded."}catch(e){kmsg.textContent="That text is not a copied key set."}};
+}</script>
+<script src="config.js"></script>
+<script>{
+const C=window.TRAINING_CONFIG||{},online=!!C.api;
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+if(!online){window.STORE={get(k,d){try{const v=localStorage.getItem("pw1b-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("pw1b-"+k,JSON.stringify(v))}catch(e){}}};APP()}
+else (async()=>{
+document.body.classList.add("online");let token=null;try{token=localStorage.getItem("pw-token")}catch(e){}
+const api=async(action,o={})=>{const r=await fetch(C.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,token},o))});const j=await r.json();
+if(j.error==="auth"){try{localStorage.removeItem("pw-token")}catch(e){}location.reload();throw new Error("Your sign-in expired.")}if(j.error)throw new Error(j.error);return j};
+let me=null;if(token){try{me=(await api("me")).user}catch(e){me=null}}
+if(!me){const lg=$("login");lg.hidden=false;me=await new Promise(res=>{$("lgf").addEventListener("submit",async e=>{e.preventDefault();$("lgerr").textContent="Signing in…";
+try{const j=await api("login",{username:$("lge").value.trim(),password:$("lgp").value});token=j.token;try{localStorage.setItem("pw-token",token)}catch(e){}res(j.user)}catch(err){$("lgerr").textContent=err.message==="Wrong username or password"?"Wrong username or password. Ask your trainer if you forgot it.":"Could not reach the training sheet: "+err.message}})});lg.hidden=true}
+const trainer=me.role==="trainer";document.body.classList.add(trainer?"is-trainer":"is-trainee");
+let people=[];if(trainer)people=(await api("people")).people||[];
+let target=me.username;if(trainer){let v=null;try{v=localStorage.getItem("pw-view")}catch(e){}if(v&&people.some(p=>p.username===v))target=v}
+const L0=await api("load",{target});
+const cache=Object.assign({},L0.progress||{});cache.key3=L0.keys||{};const m=L0.marks||{};cache.ver=!!m.ver;
+const lab=cache.lab2||{};for(const id in (m.mk||{}))lab[id]=Object.assign({t:""},lab[id]||{},m.mk[id]);cache.lab2=lab;
+const dirty=new Set();let tm=null;const stat=t=>{const s=$("savest");if(s)s.textContent=t};
+async function flush(){const d=[...dirty];dirty.clear();stat("Saving…");const o={target,total:(window.ALLIDS||[]).length};
+if(d.some(k=>["mod","map2","lab2","ans"].includes(k))){const l2={};for(const id in (cache.lab2||{}))l2[id]={t:cache.lab2[id].t||""};o.progress={mod:cache.mod,map2:cache.map2,ans:cache.ans,lab2:l2}}
+if(trainer&&d.some(k=>["lab2","ver"].includes(k))){const mm={};for(const id in (cache.lab2||{})){const x=cache.lab2[id];if(x.ok||x.na)mm[id]={ok:!!x.ok,na:!!x.na}}o.marks={ver:!!cache.ver,mk:mm}}
+if(trainer&&d.includes("key3"))o.keys=cache.key3;
+try{await api("save",o);stat(dirty.size?"Saving…":"All changes saved")}catch(e){stat("Not saved: "+e.message+". Check your connection; your next change will retry.");d.forEach(k=>dirty.add(k))}}
+window.STORE={get(k,d){return k in cache&&cache[k]!==undefined?JSON.parse(JSON.stringify(cache[k])):d},set(k,v){cache[k]=JSON.parse(JSON.stringify(v));if(!window.APPREADY)return;dirty.add(k);stat("Saving…");clearTimeout(tm);tm=setTimeout(flush,1200)}};
+const tgt=people.find(p=>p.username===target)||me;
+$("acct").hidden=false;$("acct").innerHTML=`<div class="wrap acrow"><span>Signed in: <b>${esc(me.name)}</b> · ${trainer?"Trainer":"Trainee"}</span>
+${trainer?`<label>Viewing: <select id="viewsel">${people.map(p=>`<option value="${esc(p.username)}"${p.username===target?" selected":""}>${esc(p.name)}${p.role==="trainer"?" (trainer)":""}</option>`).join("")}</select></label>`:""}
+<span id="savest" class="mut" role="status">All changes saved</span><button class="ghost sm" id="logout">Sign out</button></div>`;
+$("logout").onclick=async()=>{try{await api("logout")}catch(e){}try{localStorage.removeItem("pw-token");localStorage.removeItem("pw-view")}catch(e){}location.reload()};
+if($("viewsel"))$("viewsel").onchange=e=>{try{localStorage.setItem("pw-view",e.target.value)}catch(x){}location.reload()};
+if(trainer&&target!==me.username)$("viewnote").innerHTML=`You are viewing and marking <b>${esc(tgt.name)}</b>'s work. Switch back to yourself in the Viewing box.`;
+addEventListener("beforeunload",e=>{if(dirty.size){flush();e.preventDefault()}});
+APP();window.APPREADY=true;
+if(trainer){const ids=window.ALLIDS||[];const R=await api("results");
+$("results").hidden=false;$("restb").innerHTML=people.filter(p=>p.role!=="trainer").map(p=>{const pr=(R.progress||{})[p.username]||{},d=pr.data||{},k=(R.marks||{})[p.username]||{},mp=d.map2||{nodes:[],links:[]},mm=k.mk||{};
+const use=ids.filter(id=>!(mm[id]&&mm[id].na)),ok=use.filter(id=>mm[id]&&mm[id].ok).length,e2=use.length?Math.round(ok/use.length*100):0,e3=Object.values(d.ans||{}).filter(v=>String(v).trim()).length;
+const t=pr.updated?new Date(pr.updated).toLocaleString():"never";
+return `<tr><td><b>${esc(p.name)}</b><br><span class="mut">${esc(p.username)}</span></td><td>${(mp.nodes||[]).length} machines · ${(mp.links||[]).length} links · ${k.ver?'<span class="ok">verified</span>':"not verified"}</td><td>${e2}%</td><td>${e3} machines answered</td><td>${esc(t)}</td><td><button class="ghost sm" data-v="${esc(p.username)}">Open</button></td></tr>`}).join("")||'<tr><td colspan="6" class="mut">No trainee accounts yet. Add them in the Users tab of the training sheet.</td></tr>';
+$("restb").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b){try{localStorage.setItem("pw-view",b.dataset.v)}catch(x){}location.reload()}})}
+})().catch(e=>{document.body.insertAdjacentHTML("afterbegin",`<p style="background:#b3261e;color:#fff;padding:12px;margin:0">Could not connect to the training sheet: ${esc(e.message||e)}</p>`)});
+}</script>
+</body></html>
